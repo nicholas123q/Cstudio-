@@ -61,3 +61,4 @@ python "cstud++.py"
 This project was developed by me with assistance from AI tools, which were used for debugging, code improvements, and development support.
 
 **C++ Studio – A simple and practical environment for C++ development.**
+<img width="1917" height="1017" alt="image" src="https://github.com/user-attachments/assets/84d861ea-e6a2-4c0d-9532-f9fa9aeb4492" />
