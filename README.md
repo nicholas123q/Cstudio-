@@ -31,9 +31,6 @@ The goal of this project is to provide a simple and convenient environment for w
 4. Run build.exe.bat which creates the program
 5. The .exe file is located in the CppStudio\dist folder, create a shoetcut to C:\Users\USER\AppData\Roaming\Microsoft\Windows\Start Menu\Programs so you can pin it in the start menu and taskbar
 
-```bash
-python "cstud++.py"
-```
 
 ## Keyboard Shortcuts
 
