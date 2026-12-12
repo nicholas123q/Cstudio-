@@ -21,13 +21,15 @@ The goal of this project is to provide a simple and convenient environment for w
 - Python 3.8 or newer
 - Tkinter
 - g++ compiler
+- pyinstaller for running the build.exe.bat
 
 ## How to Run
 
 1. Install Python and make sure Tkinter is available.
 2. Install the g++ compiler and add it to your system PATH.
 3. Download or clone this repository.
-4. Run the application:
+4. Run build.exe.bat which creates the program
+5. The .exe file is located in the CppStudio\dist folder, create a shoetcut to C:\Users\USER\AppData\Roaming\Microsoft\Windows\Start Menu\Programs so you can pin it in the start menu and taskbar
 
 ```bash
 python "cstud++.py"
