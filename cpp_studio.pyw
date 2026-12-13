@@ -278,14 +278,20 @@ def reindent(src, unit=INDENT):
     return "\n".join(out)
 
 
+_CLANG_EXE = []
+
+
 def clang_format(src):
-    exe = shutil.which("clang-format")
+    if not _CLANG_EXE:
+        _CLANG_EXE.append(shutil.which("clang-format"))
+    exe = _CLANG_EXE[0]
     if not exe:
         return None
     try:
         p = subprocess.run(
             [exe, "--style={BasedOnStyle: Microsoft, IndentWidth: 4, ColumnLimit: 0}"],
-            input=src, capture_output=True, text=True, timeout=15)
+            input=src, capture_output=True, text=True, timeout=15,
+            creationflags=subprocess.CREATE_NO_WINDOW if IS_WIN else 0)
         return p.stdout if p.returncode == 0 and p.stdout else None
     except (OSError, subprocess.SubprocessError):
         return None
@@ -1010,6 +1016,11 @@ class App(tk.Tk):
         self.editor_nb = ttk.Notebook(self.paned)
         self.editor_nb.bind("<<NotebookTabChanged>>", self.on_tab_changed)
         self.editor_nb.bind("<Button-2>", self.on_tab_middle)
+        # drag a tab left/right to reorder
+        self._drag_tab = None
+        self.editor_nb.bind("<ButtonPress-1>", self.on_tab_press, add="+")
+        self.editor_nb.bind("<B1-Motion>", self.on_tab_drag, add="+")
+        self.editor_nb.bind("<ButtonRelease-1>", self.on_tab_release, add="+")
         self.paned.add(self.editor_nb, weight=4)
 
         self.bottom = ttk.Notebook(self.paned)
@@ -1222,6 +1233,51 @@ class App(tk.Tk):
     # ------------------------------------------------------------------ #
     # Tabs / files
     # ------------------------------------------------------------------ #
+    def _tab_at(self, x, y):
+        try:
+            return self.editor_nb.index("@%d,%d" % (x, y))
+        except tk.TclError:
+            return None
+
+    def on_tab_press(self, e):
+        self._drag_tab = self._tab_at(e.x, e.y)
+
+    def on_tab_drag(self, e):
+        if self._drag_tab is None:
+            return
+        tgt = self._tab_at(e.x, e.y)
+        if tgt is None or tgt == self._drag_tab:
+            return
+        tabs = self.editor_nb.tabs()
+        if not (0 <= self._drag_tab < len(tabs)):
+            return
+        # only swap once the cursor would still be over the dragged tab afterwards
+        # (prevents flicker when tabs have different widths)
+        try:
+            dx, _, dw, _ = self.editor_nb.bbox(self._drag_tab)
+            tx, _, tw, _ = self.editor_nb.bbox(tgt)
+            if tgt > self._drag_tab and e.x < tx + tw - dw:
+                return
+            if tgt < self._drag_tab and e.x > tx + dw:
+                return
+        except (tk.TclError, ValueError):
+            pass
+        self.editor_nb.insert(tgt, tabs[self._drag_tab])
+        self._drag_tab = tgt
+        self.editor_nb.configure(cursor="fleur")
+
+    def on_tab_release(self, e):
+        if self._drag_tab is None:
+            return
+        self._drag_tab = None
+        self.editor_nb.configure(cursor="")
+        # keep self.editors in the same order as the tabs
+        try:
+            order = [self.nametowidget(t) for t in self.editor_nb.tabs()]
+            self.editors[:] = [w for w in order if w in self.editors]
+        except (tk.TclError, KeyError):
+            pass
+
     def current(self):
         try:
             sel = self.editor_nb.select()
@@ -1457,18 +1513,44 @@ class App(tk.Tk):
         ed = self.current()
         if not ed or not ed.is_cpp:
             return
+        if getattr(self, "_formatting", False):
+            return
+        self._formatting = True
         src = ed.get_text()
-        out = clang_format(src)
-        how = "clang-format (Microsoft style)"
-        if out is None:
-            out = reindent(src)
-            how = "built-in re-indenter (install clang-format for full formatting)"
-        if out != src:
-            line = ed.text.index("insert").split(".")[0]
-            ed.set_text(out)
-            ed.text.mark_set("insert", "%s.0" % line)
-            ed.text.see("insert")
-        self.set_status("Formatted with " + how)
+        self.set_status("Formatting...")
+
+        def work():
+            try:
+                out = clang_format(src)
+                how = "clang-format (Microsoft style)"
+                if out is None:
+                    out = reindent(src)
+                    how = "built-in re-indenter (install clang-format for full formatting)"
+            except Exception as ex:  # never leave the flag stuck
+                out, how = None, "error: %s" % ex
+            self.call_ui(self._format_done, ed, src, out, how)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _format_done(self, ed, src, out, how):
+        self._formatting = False
+        try:
+            if out is None:
+                self.set_status("Format failed (%s)" % how)
+                return
+            if ed.get_text() != src:
+                self.set_status("Format skipped: the file changed while formatting")
+                return
+            if out != src:
+                line = ed.text.index("insert").split(".")[0]
+                top = ed.text.yview()[0]
+                ed.set_text(out)
+                ed.text.mark_set("insert", "%s.0" % line)
+                ed.text.yview_moveto(top)
+                ed.text.see("insert")
+            self.set_status("Formatted with " + how)
+        except tk.TclError:
+            pass  # tab was closed meanwhile
 
     # ------------------------------------------------------------------ #
     # Build
