@@ -1,63 +1,91 @@
 # C++ Studio
 
-**C++ Studio** is a lightweight C++ Integrated Development Environment (IDE) developed using Python and Tkinter, with a modern interface inspired by Visual Studio.
+**C++ Studio** is a lightweight C++ IDE written in Python and Tkinter, with a clean interface inspired by Visual Studio. It gives you a simple place to write, compile and run C++ programs without a heavy IDE.
 
-The goal of this project is to provide a simple and convenient environment for writing, compiling, and running C++ programs without needing a complex IDE.
+<img width="1917" height="1017" alt="C++ Studio screenshot" src="https://github.com/user-attachments/assets/84d861ea-e6a2-4c0d-9532-f9fa9aeb4492" />
 
 ## Features
 
-- **Code Editor** – Syntax highlighting, line numbers, bracket matching, auto-indentation, and automatic bracket closing.
-- **Tabbed Interface** – Work with multiple source files at the same time.
-- **Find & Replace** – Search and replace text, including regular expressions.
-- **Code Formatting** – Format C++ code using clang-format or the built-in formatter.
-- **Compilation** – Compile programs using g++ with Debug and Release configurations.
-- **Interactive Console** – Run programs and interact with standard input, output, and error streams.
-- **File Input/Output** – Read input from files and save program output to files.
-- **Customizable Interface** – Dark and light themes, adjustable font size, and word wrapping.
-- **Keyboard Shortcuts** – Convenient shortcuts for common editing and building operations.
+- **Code editor**: syntax highlighting, line numbers, current-line and bracket highlighting, auto-indentation and automatic bracket closing
+- **Tabbed interface**: work on several source files at once
+- **Find & Replace**: plain text or regular expressions, plus Go to Line
+- **Compilation**: build with g++ in Debug or Release mode, with a clickable list of errors and warnings
+- **Interactive console**: run programs and interact with stdin, stdout and stderr
+- **File input/output**: read stdin from the console, an Input tab or a file; send stdout to the console, a file or both. Relative paths resolve next to the source file, so `freopen("input.txt", "r", stdin)` and `ifstream` work as expected
+- **Code formatting**: uses clang-format (Microsoft style) if installed, otherwise a built-in formatter
+- **Customizable interface**: dark and light themes, zoom and adjustable font size
+- **Windows integration**: custom icon and its own taskbar identity, so it can be pinned to the taskbar and Start menu
 
 ## Requirements
 
-- Python 3.8 or newer
-- Tkinter
-- g++ compiler
-- pyinstaller for running the build.exe.bat
+- Python 3.8 or newer with Tkinter
+  - Debian/Ubuntu: `sudo apt install python3-tk`
+- g++ on your `PATH` (or set its location in **Tools > Options**)
+- PyInstaller, only if you want to build the `.exe` (`build_exe.bat` installs it for you)
+- Optional: clang-format for document formatting
 
-## How to Run
+## Getting Started
 
-1. Install Python and make sure Tkinter is available.
-2. Install the g++ compiler and add it to your system PATH.
+### Run from source
+
+```bash
+python cpp_studio.pyw [file.cpp ...]
+```
+
+On Windows you can also double-click `cpp_studio.pyw`. Keep `icon.ico` in the same folder.
+
+### Build a Windows executable
+
+1. Install Python (tick **Add Python to PATH**) and make sure Tkinter is available.
+2. Install the g++ compiler (for example MinGW-w64) and add it to your `PATH`.
 3. Download or clone this repository.
-4. Run build.exe.bat which creates the program
-5. The .exe file is located in the CppStudio\dist folder, create a shoetcut to C:\Users\USER\AppData\Roaming\Microsoft\Windows\Start Menu\Programs so you can pin it in the start menu and taskbar
+4. Run `build_exe.bat`. It installs PyInstaller and creates the program.
+5. Your executable is at `dist\CppStudio.exe`. Move it to a permanent folder.
 
+### Pin to the taskbar and Start menu
+
+- Right-click `CppStudio.exe` and choose **Pin to taskbar** or **Pin to Start**, or
+- Create a shortcut to it in `C:\Users\<USER>\AppData\Roaming\Microsoft\Windows\Start Menu\Programs`. It then appears in the Start menu, where you can pin it to Start and the taskbar.
+
+> Some antivirus programs flag PyInstaller executables as false positives. If that happens, allow the file or run `cpp_studio.pyw` directly.
 
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
 |---|---|
-| F5 | Build and Run |
-| Ctrl + F5 | Run Without Building |
+| F5 | Build and run |
+| Ctrl + F5 | Run without building |
 | F7 | Build |
-| Shift + F5 | Stop Program |
-| Ctrl + N | New File |
-| Ctrl + O | Open File |
-| Ctrl + S | Save File |
-| Ctrl + F | Find and Replace |
-| Ctrl + G | Go To Line |
-| Ctrl + / | Toggle Line Comment |
-| Shift + Alt + F | Format Document |
+| Shift + F5 | Stop program |
+| Ctrl + N | New file |
+| Ctrl + O | Open file |
+| Ctrl + S | Save file |
+| Ctrl + F | Find and replace |
+| Ctrl + G | Go to line |
+| Ctrl + / | Toggle line comment |
+| Shift + Alt + F | Format document |
+| Ctrl + mouse wheel (or Ctrl + / - / 0) | Zoom |
 
-## Technologies Used
+## Project Structure
 
-- Python
-- Tkinter
-- C++
-- g++ Compiler
+| File | Purpose |
+|---|---|
+| `cpp_studio.pyw` | The IDE (single file) |
+| `icon.ico` | Application icon |
+| `build_exe.bat` | Builds `CppStudio.exe` with PyInstaller |
+
+## Technologies
+
+Python, Tkinter, C++, g++, PyInstaller
 
 ## Development
 
-This project was developed by me with assistance from AI tools, which were used for debugging, code improvements, and development support.
+This project was developed by me with assistance from AI tools ([Claude](https://claude.ai) by Anthropic), which were used for debugging, code improvements, the application icon and Windows integration, and development support.
 
-**C++ Studio – A simple and practical environment for C++ development.**
-<img width="1917" height="1017" alt="image" src="https://github.com/user-attachments/assets/84d861ea-e6a2-4c0d-9532-f9fa9aeb4492" />
+## License
+
+Add a `LICENSE` file (for example MIT).
+
+---
+
+**C++ Studio: a simple and practical environment for C++ development.**
